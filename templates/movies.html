@@ -75,7 +75,7 @@
             <a href="{{ url_for('movie_detail', id=movie.id) }}">
               {% if movie.poster_filename %}
                 <img
-                  src="{{ url_for('static', filename='uploads/' + movie.poster_filename) }}"
+                  src="{{ url_for('media', filename='uploads/' + movie.poster_filename) }}"
                   class="cv-poster-img"
                   alt="{{ movie.title }}"
                 />

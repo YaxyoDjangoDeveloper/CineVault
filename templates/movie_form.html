@@ -151,7 +151,7 @@
           {% if is_edit and movie.poster_filename %}
             <div class="mt-2 d-flex align-items-center gap-3">
               <img
-                src="{{ url_for('static', filename='uploads/' + movie.poster_filename) }}"
+                src="{{ url_for('media', filename='uploads/' + movie.poster_filename) }}"
                 alt="{{ movie.title }}"
                 class="rounded border border-secondary"
                 style="width: 60px; height: 90px; object-fit: cover;"

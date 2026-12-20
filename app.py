@@ -12,6 +12,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    send_from_directory,
     session,
     url_for,
 )
@@ -236,6 +237,11 @@ def teardown_request(exception=None):
 @app.context_processor
 def inject_user():
     return {"current_user": g.user}
+
+
+@app.route("/media/<path:filename>")
+def media(filename):
+    return send_from_directory(UPLOAD_FOLDER, os.path.basename(filename))
 
 
 @app.route("/login", methods=["GET", "POST"])
