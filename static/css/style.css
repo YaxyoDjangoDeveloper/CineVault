@@ -1,0 +1,195 @@
+:root {
+  --cv-bg: #0b0d12;
+  --cv-surface: #141821;
+  --cv-surface-hover: #1b202c;
+  --cv-border: #252b3b;
+  --cv-gold: #f5c518;
+  --cv-gold-hover: #ffd84d;
+  --cv-text: #f1f5f9;
+  --cv-muted: #94a3b8;
+  --cv-danger: #e50914;
+}
+
+body {
+  background-color: var(--cv-bg);
+  background-image: radial-gradient(circle at top center, rgba(245, 197, 24, 0.06), transparent 45%);
+  color: var(--cv-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6,
+.cv-brand,
+.card-title {
+  font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.cv-navbar-search {
+  min-width: 190px;
+}
+
+.cv-navbar {
+  background-color: rgba(11, 13, 18, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--cv-border);
+}
+
+.cv-brand {
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--cv-gold) !important;
+}
+
+.cv-nav-link {
+  color: var(--cv-muted) !important;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.cv-nav-link:hover,
+.cv-nav-link.active {
+  color: var(--cv-text) !important;
+}
+
+.cv-btn-gold {
+  background-color: var(--cv-gold);
+  border-color: var(--cv-gold);
+  color: #0b0d12;
+  font-weight: 600;
+}
+
+.cv-btn-gold:hover,
+.cv-btn-gold:focus {
+  background-color: var(--cv-gold-hover);
+  border-color: var(--cv-gold-hover);
+  color: #0b0d12;
+}
+
+.cv-card {
+  background-color: var(--cv-surface);
+  border: 1px solid var(--cv-border);
+  border-radius: 0.85rem;
+  color: var(--cv-text);
+}
+
+.cv-stat-card {
+  background: linear-gradient(145deg, #161b26, #11141c);
+  border: 1px solid var(--cv-border);
+  border-radius: 0.85rem;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.cv-stat-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(245, 197, 24, 0.4);
+}
+
+.cv-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.cv-movie-card {
+  background-color: var(--cv-surface);
+  border: 1px solid var(--cv-border);
+  border-radius: 0.85rem;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.cv-movie-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(245, 197, 24, 0.55);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+}
+
+.cv-poster-wrapper {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background-color: #0e1118;
+}
+
+.cv-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.cv-movie-card:hover .cv-poster-img {
+  transform: scale(1.04);
+}
+
+.cv-rating-badge {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  background-color: rgba(11, 13, 18, 0.85);
+  border: 1px solid rgba(245, 197, 24, 0.5);
+  color: var(--cv-gold);
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.5rem;
+  backdrop-filter: blur(4px);
+}
+
+.cv-status-badge {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.28rem 0.55rem;
+  border-radius: 0.5rem;
+}
+
+.cv-detail-poster {
+  width: 100%;
+  max-height: 540px;
+  object-fit: cover;
+  border-radius: 0.85rem;
+  border: 1px solid var(--cv-border);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+}
+
+.cv-form-control,
+.cv-form-select {
+  background-color: #0e1118;
+  border: 1px solid var(--cv-border);
+  color: var(--cv-text);
+}
+
+.cv-form-control:focus,
+.cv-form-select:focus {
+  background-color: #0e1118;
+  border-color: var(--cv-gold);
+  color: var(--cv-text);
+  box-shadow: 0 0 0 0.2rem rgba(245, 197, 24, 0.2);
+}
+
+.cv-form-control::placeholder {
+  color: #64748b;
+}
+
+.cv-modal-content {
+  background-color: var(--cv-surface);
+  border: 1px solid var(--cv-border);
+  color: var(--cv-text);
+}
+
+.cv-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--cv-border);
+  color: var(--cv-muted);
+  font-size: 0.875rem;
+}

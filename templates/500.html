@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}500 — Server xatosi | CineVault{% endblock %}
+
+{% block content %}
+<div class="cv-card p-5 text-center my-5 mx-auto" style="max-width: 560px;">
+  <div class="display-1 fw-bold text-danger mb-2">500</div>
+  <h1 class="h3 fw-bold mb-3">Ichki server xatosi</h1>
+  <p class="text-secondary mb-4">
+    Kutilmagan texnik xatolik yuz berdi. Iltimos, birozdan so'ng qayta urinib ko'ring.
+  </p>
+  <a href="{{ url_for('index') }}" class="btn cv-btn-gold">Bosh sahifaga qaytish</a>
+</div>
+{% endblock %}

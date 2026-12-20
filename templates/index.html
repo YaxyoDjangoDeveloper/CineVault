@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — CineVault{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Kino Dashboard</h1>
+    <p class="text-secondary mb-0">Shaxsiy kino kolleksiyangiz statistikasi va tezkor boshqaruv</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('movies') }}" class="btn btn-outline-light">
+      <i class="bi bi-grid me-1"></i>Katalog
+    </a>
+    {% if current_user and current_user.is_admin %}
+      <a href="{{ url_for('add_movie') }}" class="btn cv-btn-gold">
+        <i class="bi bi-plus-circle me-1"></i>Yangi kino qo'shish
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-5">
+  <div class="col-12 col-sm-6">
+    <div class="cv-stat-card p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-secondary small d-block mb-1">Jami kinolar</span>
+          <h2 class="fw-bold mb-0">{{ total_movies }}</h2>
+        </div>
+        <div class="cv-stat-icon bg-primary bg-opacity-25 text-primary">
+          <i class="bi bi-film"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6">
+    <div class="cv-stat-card p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-secondary small d-block mb-1">O'rtacha reyting</span>
+          <h2 class="fw-bold mb-0 text-warning">
+            <i class="bi bi-star-fill fs-5 me-1"></i>{{ avg_rating }}
+          </h2>
+        </div>
+        <div class="cv-stat-icon bg-warning bg-opacity-25 text-warning">
+          <i class="bi bi-award"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Movies -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 fw-bold mb-0">So'nggi qo'shilgan kinolar</h2>
+  {% if total_movies > 0 %}
+    <a href="{{ url_for('movies') }}" class="text-decoration-none text-warning small fw-semibold">
+      Barchasini ko'rish <i class="bi bi-arrow-right"></i>
+    </a>
+  {% endif %}
+</div>
+
+{% if recent_movies %}
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    {% for movie in recent_movies %}
+      <div class="col">
+        <div class="card cv-movie-card h-100">
+          <div class="cv-poster-wrapper">
+            {% if movie.poster_filename %}
+              <img
+                src="{{ url_for('static', filename='uploads/' + movie.poster_filename) }}"
+                class="cv-poster-img"
+                alt="{{ movie.title }}"
+              />
+            {% else %}
+              <img
+                src="{{ url_for('static', filename='images/default-poster.png') }}"
+                class="cv-poster-img"
+                alt="{{ movie.title }}"
+              />
+            {% endif %}
+
+            {% if movie.rating is not none %}
+              <span class="cv-rating-badge">
+                <i class="bi bi-star-fill me-1"></i>{{ "%.1f"|format(movie.rating) }}
+              </span>
+            {% endif %}
+          </div>
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title fw-bold mb-1 text-truncate">{{ movie.title }}</h5>
+            <p class="text-secondary small mb-3">
+              {{ movie.release_year or "Yil ko'rsatilmagan" }}
+              {% if movie.genre %} &bull; {{ movie.genre }}{% endif %}
+            </p>
+            <a href="{{ url_for('movie_detail', id=movie.id) }}" class="btn btn-outline-warning btn-sm mt-auto">
+              Batafsil ko'rish
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="cv-card p-5 text-center">
+    <i class="bi bi-camera-reels display-4 text-secondary mb-3 d-block"></i>
+    <h3 class="h5 fw-bold mb-2">Hozircha kinolar yo'q</h3>
+    <p class="text-secondary mb-3">Kolleksiyangizni birinchi kinoni qo'shishdan boshlang.</p>
+    {% if current_user and current_user.is_admin %}
+      <a href="{{ url_for('add_movie') }}" class="btn cv-btn-gold">
+        <i class="bi bi-plus-lg me-1"></i>Kino qo'shish
+      </a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

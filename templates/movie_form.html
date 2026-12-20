@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% set is_edit = (mode == 'edit') %}
+
+{% block title %}{{ "Kinoni tahrirlash" if is_edit else "Yangi kino qo'shish" }} — CineVault{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h2 fw-bold mb-0">
+        {{ "Kinoni tahrirlash" if is_edit else "Yangi kino qo'shish" }}
+      </h1>
+      <a
+        href="{{ url_for('movie_detail', id=movie.id) if is_edit else url_for('movies') }}"
+        class="btn btn-outline-secondary btn-sm"
+      >
+        <i class="bi bi-arrow-left me-1"></i>Orqaga
+      </a>
+    </div>
+
+    <div class="cv-card p-4">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        <!-- Title -->
+        <div class="mb-3">
+          <label for="title" class="form-label fw-semibold">
+            Kino nomi <span class="text-danger">*</span>
+          </label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            class="form-control cv-form-control {% if errors.get('title') %}is-invalid{% endif %}"
+            placeholder="Masalan: Inception"
+            value="{{ form_data.get('title', movie.title if is_edit else '') }}"
+            required
+          />
+          {% if errors.get('title') %}
+            <div class="invalid-feedback">{{ errors['title'] }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3">
+          <label for="description" class="form-label fw-semibold">Tavsif</label>
+          <textarea
+            id="description"
+            name="description"
+            rows="4"
+            class="form-control cv-form-control"
+            placeholder="Kino haqida qisqacha ma'lumot..."
+          >{{ form_data.get('description', (movie.description or '') if is_edit else '') }}</textarea>
+        </div>
+
+        <!-- Genre, Year, Rating -->
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-md-5">
+            <label for="genre" class="form-label fw-semibold">Janr</label>
+            {% set current_genre = form_data.get('genre', (movie.genre or '') if is_edit else '') %}
+            <input
+              type="text"
+              id="genre"
+              name="genre"
+              list="genreSuggestions"
+              class="form-control cv-form-control {% if errors.get('genre') %}is-invalid{% endif %}"
+              placeholder="Masalan: Sci-Fi"
+              value="{{ current_genre }}"
+            />
+            <datalist id="genreSuggestions">
+              {% for g in genre_choices %}
+                <option value="{{ g }}"></option>
+              {% endfor %}
+            </datalist>
+            {% if errors.get('genre') %}
+              <div class="invalid-feedback">{{ errors['genre'] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-6 col-md-4">
+            <label for="release_year" class="form-label fw-semibold">Chiqqan yili</label>
+            <input
+              type="number"
+              id="release_year"
+              name="release_year"
+              min="1888"
+              max="2100"
+              class="form-control cv-form-control {% if errors.get('release_year') %}is-invalid{% endif %}"
+              placeholder="2010"
+              value="{{ form_data.get('release_year', (movie.release_year if movie.release_year is not none else '') if is_edit else '') }}"
+            />
+            {% if errors.get('release_year') %}
+              <div class="invalid-feedback">{{ errors['release_year'] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-6 col-md-3">
+            <label for="rating" class="form-label fw-semibold">Reyting (0–10)</label>
+            <input
+              type="number"
+              id="rating"
+              name="rating"
+              step="0.1"
+              min="0"
+              max="10"
+              class="form-control cv-form-control {% if errors.get('rating') %}is-invalid{% endif %}"
+              placeholder="8.8"
+              value="{{ form_data.get('rating', (movie.rating if movie.rating is not none else '') if is_edit else '') }}"
+            />
+            {% if errors.get('rating') %}
+              <div class="invalid-feedback">{{ errors['rating'] }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Trailer URL -->
+        <div class="mb-3">
+          <label for="trailer_url" class="form-label fw-semibold">YouTube trailer havolasi</label>
+          <input
+            type="url"
+            id="trailer_url"
+            name="trailer_url"
+            class="form-control cv-form-control {% if errors.get('trailer_url') %}is-invalid{% endif %}"
+            placeholder="https://www.youtube.com/watch?v=... yoki https://youtu.be/..."
+            value="{{ form_data.get('trailer_url', (movie.trailer_url or '') if is_edit else '') }}"
+          />
+          {% if errors.get('trailer_url') %}
+            <div class="invalid-feedback">{{ errors['trailer_url'] }}</div>
+          {% else %}
+            <div class="form-text text-secondary">Faqat YouTube havolalari qo'llab-quvvatlanadi.</div>
+          {% endif %}
+        </div>
+
+        <!-- Poster Upload -->
+        <div class="mb-3">
+          <label for="poster" class="form-label fw-semibold">Poster rasmi</label>
+          <input
+            type="file"
+            id="poster"
+            name="poster"
+            accept=".jpg,.jpeg,.png,.webp"
+            class="form-control cv-form-control {% if errors.get('poster') %}is-invalid{% endif %}"
+          />
+          {% if errors.get('poster') %}
+            <div class="invalid-feedback">{{ errors['poster'] }}</div>
+          {% else %}
+            <div class="form-text text-secondary">
+              Ruxsat etilgan formatlar: JPG, JPEG, PNG, WEBP. Maksimal hajm: 5 MB.
+            </div>
+          {% endif %}
+
+          {% if is_edit and movie.poster_filename %}
+            <div class="mt-2 d-flex align-items-center gap-3">
+              <img
+                src="{{ url_for('static', filename='uploads/' + movie.poster_filename) }}"
+                alt="{{ movie.title }}"
+                class="rounded border border-secondary"
+                style="width: 60px; height: 90px; object-fit: cover;"
+              />
+              <span class="small text-secondary">
+                Hozirgi poster. Agar yangi rasm yuklamasangiz, eski poster saqlanadi.
+              </span>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Submit -->
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn cv-btn-gold px-4">
+            <i class="bi bi-check-lg me-1"></i>{{ "Saqlash" if is_edit else "Kino qo'shish" }}
+          </button>
+          <a
+            href="{{ url_for('movie_detail', id=movie.id) if is_edit else url_for('movies') }}"
+            class="btn btn-outline-secondary"
+          >
+            Bekor qilish
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

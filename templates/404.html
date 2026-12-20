@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}404 — Sahifa topilmadi | CineVault{% endblock %}
+
+{% block content %}
+<div class="cv-card p-5 text-center my-5 mx-auto" style="max-width: 560px;">
+  <div class="display-1 fw-bold text-warning mb-2">404</div>
+  <h1 class="h3 fw-bold mb-3">Sahifa topilmadi</h1>
+  <p class="text-secondary mb-4">
+    Siz qidirayotgan sahifa yoki kino mavjud emas yoxud o'chirilgan bo'lishi mumkin.
+  </p>
+  <div class="d-flex justify-content-center gap-2">
+    <a href="{{ url_for('index') }}" class="btn cv-btn-gold">Dashboardga qaytish</a>
+    <a href="{{ url_for('movies') }}" class="btn btn-outline-light">Kino katalogi</a>
+  </div>
+</div>
+{% endblock %}

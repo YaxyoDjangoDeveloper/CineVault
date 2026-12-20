@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Kino katalogi — CineVault{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Kino katalogi</h1>
+    <p class="text-secondary mb-0">Jami topilgan kinolar: <strong class="text-light">{{ movies|length }}</strong></p>
+  </div>
+  {% if current_user and current_user.is_admin %}
+    <a href="{{ url_for('add_movie') }}" class="btn cv-btn-gold">
+      <i class="bi bi-plus-circle me-1"></i>Kino qo'shish
+    </a>
+  {% endif %}
+</div>
+
+<!-- Search and Filters (GET) -->
+<div class="cv-card p-3 p-md-4 mb-4">
+  <form method="get" action="{{ url_for('movies') }}" class="row g-3 align-items-end">
+    <div class="col-12 col-md-5">
+      <label for="searchInput" class="form-label small text-secondary">Qidiruv (nomi, janr, tavsif, yil)</label>
+      <div class="input-group">
+        <span class="input-group-text bg-dark border-secondary text-secondary">
+          <i class="bi bi-search"></i>
+        </span>
+        <input
+          type="text"
+          id="searchInput"
+          name="q"
+          class="form-control cv-form-control"
+          placeholder="Masalan: Inception, Sci-Fi, 2010..."
+          value="{{ search_query }}"
+        />
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-3">
+      <label for="genreSelect" class="form-label small text-secondary">Janr</label>
+      <select id="genreSelect" name="genre" class="form-select cv-form-select">
+        <option value="">Barcha janrlar</option>
+        {% for genre in genres %}
+          <option value="{{ genre }}" {% if selected_genre == genre %}selected{% endif %}>{{ genre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-2">
+      <label for="sortSelect" class="form-label small text-secondary">Saralash</label>
+      <select id="sortSelect" name="sort" class="form-select cv-form-select">
+        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Yangi qo'shilgan</option>
+        <option value="rating_desc" {% if sort_by == 'rating_desc' %}selected{% endif %}>Reyting: yuqoridan pastga</option>
+        <option value="rating_asc" {% if sort_by == 'rating_asc' %}selected{% endif %}>Reyting: pastdan yuqoriga</option>
+        <option value="title_asc" {% if sort_by == 'title_asc' %}selected{% endif %}>Nomi (A-Z)</option>
+        <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Eski qo'shilgan</option>
+      </select>
+    </div>
+
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn cv-btn-gold w-100">Qo'llash</button>
+      <a href="{{ url_for('movies') }}" class="btn btn-outline-secondary" title="Tozalash">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Movie Grid -->
+{% if movies %}
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+    {% for movie in movies %}
+      <div class="col">
+        <div class="card cv-movie-card h-100">
+          <div class="cv-poster-wrapper">
+            <a href="{{ url_for('movie_detail', id=movie.id) }}">
+              {% if movie.poster_filename %}
+                <img
+                  src="{{ url_for('static', filename='uploads/' + movie.poster_filename) }}"
+                  class="cv-poster-img"
+                  alt="{{ movie.title }}"
+                />
+              {% else %}
+                <img
+                  src="{{ url_for('static', filename='images/default-poster.png') }}"
+                  class="cv-poster-img"
+                  alt="{{ movie.title }}"
+                />
+              {% endif %}
+            </a>
+
+            {% if movie.rating is not none %}
+              <span class="cv-rating-badge">
+                <i class="bi bi-star-fill me-1"></i>{{ "%.1f"|format(movie.rating) }}
+              </span>
+            {% endif %}
+          </div>
+
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title fw-bold mb-1 text-truncate" title="{{ movie.title }}">
+              {{ movie.title }}
+            </h5>
+            <p class="text-secondary small mb-3">
+              {{ movie.release_year or "Yil noma'lum" }}
+              {% if movie.genre %} &bull; {{ movie.genre }}{% endif %}
+            </p>
+
+            <div class="mt-auto d-grid gap-2">
+              <a href="{{ url_for('movie_detail', id=movie.id) }}" class="btn btn-outline-warning btn-sm">
+                <i class="bi bi-eye me-1"></i>Batafsil ko'rish
+              </a>
+              {% if current_user and current_user.is_admin %}
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('edit_movie', id=movie.id) }}" class="btn btn-outline-light btn-sm w-50">
+                    <i class="bi bi-pencil me-1"></i>Tahrirlash
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm w-50"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteConfirmModal"
+                    data-delete-url="{{ url_for('delete_movie', id=movie.id) }}"
+                    data-movie-title="{{ movie.title }}"
+                  >
+                    <i class="bi bi-trash me-1"></i>O'chirish
+                  </button>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="cv-card p-5 text-center">
+    <i class="bi bi-search display-4 text-secondary mb-3 d-block"></i>
+    <h3 class="h5 fw-bold mb-2">Kinolar topilmadi</h3>
+    <p class="text-secondary mb-3">
+      Qidiruv yoki filter shartlariga mos kino topilmadi. Yangi kino qo'shishingiz yoki filterni tozalashingiz mumkin.
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+      <a href="{{ url_for('movies') }}" class="btn btn-outline-light">Filterni tozalash</a>
+      {% if current_user and current_user.is_admin %}
+        <a href="{{ url_for('add_movie') }}" class="btn cv-btn-gold">Kino qo'shish</a>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
